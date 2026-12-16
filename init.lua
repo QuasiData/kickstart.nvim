@@ -616,10 +616,20 @@ require('lazy').setup({
         },
         -- gopls = {},
         pyright = {},
-        rust_analyzer = {},
+        rust_analyzer = {
+          settings = {
+            ['rust-analyzer'] = {
+              check = {
+                command = 'clippy',
+                allTargets = true,
+              },
+            },
+          },
+        },
         zls = {},
         hls = {},
         markdown_oxide = {},
+        ocamllsp = {},
         --
         -- Some languages (like typescript) have entire language plugins that can be useful:
         --    https://github.com/pmizio/typescript-tools.nvim
@@ -671,7 +681,7 @@ require('lazy').setup({
       --    :Mason
       --
       -- You can press `g?` for help in this menu.
-      local ensure_installed = vim.tbl_keys(servers or {})
+      local ensure_installed = vim.tbl_filter(function(name) return name ~= 'ocamllsp' end, vim.tbl_keys(servers))
       vim.list_extend(ensure_installed, {
         -- You can add other tools here that you want Mason to install
         'fourmolu',
@@ -727,6 +737,15 @@ require('lazy').setup({
         -- You can use 'stop_after_first' to run the first available formatter from the list
         -- javascript = { "prettierd", "prettier", stop_after_first = true },
         haskell = { 'fourmolu' },
+        ocaml = { 'ocamlformat' },
+        ocamlinterface = { 'ocamlformat' },
+      },
+      formatters = {
+        fourmolu = {
+          prepend_args = {
+            -- '--respectful',
+          },
+        },
       },
     },
   },
@@ -831,6 +850,7 @@ require('lazy').setup({
     -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
     'folke/tokyonight.nvim',
     priority = 1000, -- Make sure to load this before all the other start plugins.
+    lazy = false,
     config = function()
       ---@diagnostic disable-next-line: missing-fields
       require('tokyonight').setup {
@@ -844,14 +864,45 @@ require('lazy').setup({
   {
     'rebelot/kanagawa.nvim',
     priority = 1000,
-    config = function() vim.cmd.colorscheme 'kanagawa-wave' end,
+    lazy = false,
+    config = function() -- vim.cmd.colorscheme 'kanagawa-wave'
+    end,
   },
 
   {
     'vague2k/vague.nvim',
     priority = 1000,
+    lazy = false,
+    config = function() -- vim.cmd.colorscheme 'vague'
+    end,
+  },
+
+  {
+    'thesimonho/kanagawa-paper',
+    branch = 'neovim',
+    priority = 1000,
+    lazy = false,
+    config = function() end,
+  },
+
+  {
+    'savq/melange-nvim',
+    priority = 1000,
+    lazy = false,
+    config = function() end,
+  },
+
+  {
+    'rose-pine/neovim',
+    priority = 1000,
+    lazy = false,
     config = function()
-      -- vim.cmd.colorscheme 'vague'
+      require('rose-pine').setup {
+        styles = {
+          italic = false,
+        },
+      }
+      vim.cmd.colorscheme 'rose-pine-main'
     end,
   },
 
@@ -986,7 +1037,7 @@ require('lazy').setup({
   --    This is the easiest way to modularize your config.
   --
   --  Uncomment the following line and add your plugins to `lua/custom/plugins/*.lua` to get going.
-  -- { import = 'custom.plugins' },
+  { import = 'custom.plugins' },
   --
   -- For additional information with loading, sourcing and examples see `:help lazy.nvim-🔌-plugin-spec`
   -- Or use telescope!
